@@ -18,11 +18,19 @@ public class BoardRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    // 게시글 목록 조회
     public List<BoardDTO> selectAll() {
         String sql = "SELECT bno, title, content, writer, regdate FROM board ORDER BY bno DESC";
         return jdbcTemplate.query(sql, new BoardRowMapper());
     }
 
+    // 게시글 상세 조회
+    public BoardDTO selectOne(int bno) {
+        String sql = "SELECT bno, title, content, writer, regdate FROM board WHERE bno = ?";
+        return jdbcTemplate.queryForObject(sql, new BoardRowMapper(), bno);
+    }
+
+    // 게시글 등록
     public void insert(BoardDTO board) {
         String sql = "INSERT INTO board (bno, title, content, writer) VALUES (seq_board.nextval, ?, ?, ?)";
         jdbcTemplate.update(sql,
@@ -31,6 +39,17 @@ public class BoardRepository {
                 board.getWriter());
     }
 
+    // 게시글 수정
+    public void update(BoardDTO board) {
+        String sql = "UPDATE board SET title = ?, content = ?, writer = ? WHERE bno = ?";
+        jdbcTemplate.update(sql,
+                board.getTitle(),
+                board.getContent(),
+                board.getWriter(),
+                board.getBno());
+    }
+
+    // 게시글 삭제
     public void delete(int bno) {
         String sql = "DELETE FROM board WHERE bno = ?";
         jdbcTemplate.update(sql, bno);

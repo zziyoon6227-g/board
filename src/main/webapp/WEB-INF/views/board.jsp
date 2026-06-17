@@ -21,7 +21,8 @@
             padding-bottom: 10px;
         }
 
-        .write-section {
+        .write-section,
+        .detail-section {
             margin: 20px 0;
             padding: 15px;
             border: 1px solid #000000;
@@ -56,7 +57,8 @@
             vertical-align: top;
         }
 
-        button {
+        button,
+        .btn-link {
             padding: 8px 20px;
             background-color: #000000;
             color: #ffffff;
@@ -64,9 +66,12 @@
             cursor: pointer;
             font-size: 14px;
             font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
         }
 
-        button:hover {
+        button:hover,
+        .btn-link:hover {
             background-color: #333333;
         }
 
@@ -93,13 +98,25 @@
             text-align: center;
         }
 
-        .btn-delete {
+        .title-link {
+            color: #000000;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .title-link:hover {
+            text-decoration: underline;
+        }
+
+        .btn-small {
             padding: 4px 8px;
             background-color: #333333;
             color: #ffffff;
             font-size: 12px;
             border: none;
             cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
         }
 
         .btn-delete:hover {
@@ -111,44 +128,106 @@
 
 <h2>${pageTitle}</h2>
 
-<div class="write-section">
-    <h3>새 게시글 작성</h3>
+<c:choose>
+    <c:when test="${not empty editBoard}">
+        <div class="write-section">
+            <h3>게시글 수정</h3>
 
-    <form action="/board/write" method="post">
+            <form action="/board/update" method="post">
+                <input type="hidden" name="bno" value="${editBoard.bno}">
 
-        <div class="form-group">
-            <label for="title">제목</label>
-            <input type="text"
-                   id="title"
-                   name="title"
-                   required
-                   placeholder="제목을 입력하세요">
+                <div class="form-group">
+                    <label for="title">제목</label>
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           required
+                           value="<c:out value='${editBoard.title}' />">
+                </div>
+
+                <div class="form-group">
+                    <label for="writer">작성자</label>
+                    <input type="text"
+                           id="writer"
+                           name="writer"
+                           style="width: 200px;"
+                           required
+                           value="<c:out value='${editBoard.writer}' />">
+                </div>
+
+                <div class="form-group">
+                    <label for="content">내용</label>
+                    <textarea id="content"
+                              name="content"
+                              required><c:out value="${editBoard.content}" /></textarea>
+                </div>
+
+                <div style="text-align:right; width:610px;">
+                    <button type="submit">수정 완료</button>
+                    <a href="/board" class="btn-link">취소</a>
+                </div>
+            </form>
+        </div>
+    </c:when>
+
+    <c:otherwise>
+        <div class="write-section">
+            <h3>새 게시글 작성</h3>
+
+            <form action="/board/write" method="post">
+                <div class="form-group">
+                    <label for="title">제목</label>
+                    <input type="text"
+                           id="title"
+                           name="title"
+                           required
+                           placeholder="제목을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="writer">작성자</label>
+                    <input type="text"
+                           id="writer"
+                           name="writer"
+                           style="width: 200px;"
+                           required
+                           placeholder="작성자">
+                </div>
+
+                <div class="form-group">
+                    <label for="content">내용</label>
+                    <textarea id="content"
+                              name="content"
+                              required
+                              placeholder="내용을 입력하세요"></textarea>
+                </div>
+
+                <div style="text-align:right; width:610px;">
+                    <button type="submit">게시글 등록</button>
+                </div>
+            </form>
+        </div>
+    </c:otherwise>
+</c:choose>
+
+<c:if test="${not empty boardDetail}">
+    <div class="detail-section">
+        <h3>게시글 상세조회</h3>
+
+        <p><strong>번호:</strong> ${boardDetail.bno}</p>
+        <p><strong>제목:</strong> <c:out value="${boardDetail.title}" /></p>
+        <p><strong>작성자:</strong> <c:out value="${boardDetail.writer}" /></p>
+        <p><strong>작성일:</strong> ${boardDetail.regdate.toLocalDate()} ${boardDetail.regdate.toLocalTime().withNano(0)}</p>
+        <p><strong>내용:</strong></p>
+        <div style="border:1px solid #000; padding:10px; min-height:60px;">
+            <c:out value="${boardDetail.content}" />
         </div>
 
-        <div class="form-group">
-            <label for="writer">작성자</label>
-            <input type="text"
-                   id="writer"
-                   name="writer"
-                   style="width: 200px;"
-                   required
-                   placeholder="작성자">
-        </div>
-
-        <div class="form-group">
-            <label for="content">내용</label>
-            <textarea id="content"
-                      name="content"
-                      required
-                      placeholder="내용을 입력하세요"></textarea>
-        </div>
-
-        <div style="text-align:right; width:610px;">
-            <button type="submit">게시글 등록</button>
-        </div>
-
-    </form>
-</div>
+        <br>
+        <a href="/board/edit?bno=${boardDetail.bno}" class="btn-link">수정</a>
+        <a href="/board" class="btn-link">목록으로</a>
+    </div>
+</c:if>
 
 <h3>등록된 게시글 목록</h3>
 
@@ -164,9 +243,7 @@
     </thead>
 
     <tbody>
-
     <c:choose>
-
         <c:when test="${empty boardList}">
             <tr>
                 <td colspan="5" class="text-center">
@@ -176,17 +253,14 @@
         </c:when>
 
         <c:otherwise>
-
             <c:forEach var="board" items="${boardList}">
-
                 <tr>
-
                     <td class="text-center">${board.bno}</td>
 
                     <td>
-                        <strong>
+                        <a href="/board/detail?bno=${board.bno}" class="title-link">
                             <c:out value="${board.title}" />
-                        </strong>
+                        </a>
 
                         <br>
 
@@ -205,31 +279,22 @@
                     </td>
 
                     <td class="text-center">
+                        <a href="/board/edit?bno=${board.bno}" class="btn-small">수정</a>
 
-                        <form action="/board/delete" method="post" style="margin:0;">
-
-                            <input type="hidden"
-                                   name="bno"
-                                   value="${board.bno}">
+                        <form action="/board/delete" method="post" style="margin:5px 0 0 0;">
+                            <input type="hidden" name="bno" value="${board.bno}">
 
                             <button type="submit"
-                                    class="btn-delete"
+                                    class="btn-small btn-delete"
                                     onclick="return confirm('정말 삭제하시겠습니까?');">
                                 삭제
                             </button>
-
                         </form>
-
                     </td>
-
                 </tr>
-
             </c:forEach>
-
         </c:otherwise>
-
     </c:choose>
-
     </tbody>
 </table>
 
